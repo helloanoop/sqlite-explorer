@@ -29,6 +29,8 @@ Repeat list options or separate names with commas. Table names are case-sensitiv
 
 Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view and column names. Try `customerId` or `orders.customerId`. Select a table to browse its rows or a column to highlight it in **Schema**.
 
+- In table view, use ↑ and ↓ to move between rows, including across pages. Enter opens the focused row. The drawer follows as you move. Escape closes it.
+- Use Home and End for the first and last rows on the current page, or Page Up and Page Down to move by a page.
 - Enter `{ status: "paid", deleted_at: null }` in **Filter**. Each column must match. Use null for SQL NULL and quote large integers to preserve precision.
 - Click column headers to cycle through ascending, descending and unsorted results. For multiple columns enter `{ placedAt: -1, id: 1 }` in **Sort**.
 - Click an underlined foreign key value to open the referenced row. The target filter includes every key component in the URL. Hidden tables, masked key columns and null keys have no links.

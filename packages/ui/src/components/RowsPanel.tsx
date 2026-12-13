@@ -208,7 +208,7 @@ export function RowsPanel({ route, navigate, meta }: RowsPanelProps) {
 
   const rows = page.data?.rows ?? [];
   const openIndex = Number(route.row) - 1;
-  const selected = rows[openIndex];
+  const selected = page.data?.skip === request?.skip ? rows[openIndex] : undefined;
   const openRow = (index: number) => navigate({ ...route, row: String(index + 1) });
   const closeDrawer = useCallback(() => navigate({ ...route, row: null }), [route, navigate]);
 
@@ -264,9 +264,14 @@ export function RowsPanel({ route, navigate, meta }: RowsPanelProps) {
             <EmptyResult route={route} navigate={navigate} />
           ) : route.view === 'table' ? (
             <RowTable
-              rows={rows}
-              columns={page.data.columns}
-              foreignKeys={page.data.foreignKeys}
+              page={page.data}
+              loading={page.loading || page.data.skip !== request?.skip}
+              onMove={(page, index) =>
+                navigate(
+                  { ...route, page, row: route.row === null ? null : String(index + 1) },
+                  { replace: route.row !== null },
+                )
+              }
               sort={sort.ok ? sort.value : {}}
               openIndex={openIndex}
               onSort={sortBy}
