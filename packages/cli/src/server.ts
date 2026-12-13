@@ -70,6 +70,7 @@ export async function startExplorer(options: CliOptions): Promise<RunningExplore
     const handler = createExplorerHandler({
       db,
       database: basename(database),
+      file: database,
       assetsPath: distPath,
       includeTables: options.includeTables,
       excludeTables: options.excludeTables,

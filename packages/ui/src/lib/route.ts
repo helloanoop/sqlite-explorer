@@ -20,7 +20,7 @@ export interface TableRoute {
   row: string | null;
 }
 
-export type Route = { name: 'home' } | { name: 'diagram' } | TableRoute;
+export type Route = { name: 'home' } | { name: 'diagram' } | { name: 'storage' } | TableRoute;
 
 export const tableRoute = (table: string, overrides: Partial<TableRoute> = {}): TableRoute => ({
   name: 'table',
@@ -49,6 +49,7 @@ const positiveInteger = (text: string | null): number | null => {
 export function parseHash(hash: string): Route {
   const [path = '', search = ''] = hash.replace(/^#/, '').split(/\?(.*)/s);
   const segments = path.split('/').filter(Boolean);
+  if (segments[0] === 'storage') return { name: 'storage' };
   if (segments[0] === 'diagram') return { name: 'diagram' };
   if (segments[0] !== 't' || segments[1] === undefined) return { name: 'home' };
 
@@ -72,6 +73,7 @@ export function parseHash(hash: string): Route {
 }
 
 export function buildHash(route: Route): string {
+  if (route.name === 'storage') return '#/storage';
   if (route.name === 'diagram') return '#/diagram';
   if (route.name === 'home') return '#/';
   const params = new URLSearchParams();

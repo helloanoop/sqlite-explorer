@@ -6,7 +6,23 @@ export interface Meta {
   limits: { maxPageSize: number; defaultPageSize: number };
 }
 
+export interface TableSize {
+  name: string;
+  payload: number;
+  tableBytes: number;
+  indexBytes: number;
+  total: number;
+}
+
+export interface StorageReport {
+  total: number;
+  free: number;
+  pageSize: number;
+  tables: TableSize[];
+}
+
 export interface TableSummary {
+  size?: TableSize;
   name: string;
   type: string;
   count: number | null;
@@ -88,6 +104,8 @@ async function get<T>(path: string, params: Record<string, string | undefined>, 
 
 export const api = {
   meta: (signal?: AbortSignal) => get<Meta>('meta', {}, signal),
+
+  storage: (signal?: AbortSignal) => get<StorageReport>('storage', {}, signal),
 
   diagram: (signal?: AbortSignal) => get<SchemaGraph>('diagram', {}, signal),
 

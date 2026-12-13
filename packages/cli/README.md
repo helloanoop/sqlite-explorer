@@ -36,6 +36,12 @@ Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view
 
 Pages contain up to 100 rows. Counts and queries run synchronously, so large tables and complex views can take time.
 
+## Storage
+
+The explorer measures SQLite pages in the background using `dbstat`. **Data** is the record payload, including record headers. **Table pages** include this payload, internal structures and unused space. **Total size** adds index pages. The database total includes reusable free pages and metadata and excludes separate WAL and journal files.
+
+Only visible regular tables are listed. Storage outside those tables is grouped under **Other**. Views do not store their own rows. Use the refresh button to measure changes made by another application.
+
 ## License
 
 MIT © Anoop M D

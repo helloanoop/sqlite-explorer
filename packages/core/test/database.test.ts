@@ -41,3 +41,38 @@ test('diagram maps composite keys, implicit targets, case and self references wi
     db.close();
   }
 });
+
+test('storage accounts for overflow, automatic indexes, empty tables, and reusable pages', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      PRAGMA page_size=1024;
+      CREATE TABLE entries(key TEXT PRIMARY KEY, data BLOB) WITHOUT ROWID;
+      CREATE TABLE empty(name TEXT UNIQUE);
+      CREATE VIEW alias AS SELECT * FROM entries;
+      INSERT INTO entries VALUES ('key',zeroblob(64000));
+      CREATE TABLE scratch (body BLOB);
+      INSERT INTO scratch VALUES (zeroblob(16384));
+      DROP TABLE scratch;
+    `);
+    const data = query(
+      db,
+      { includeTables: [], excludeTables: [], redactColumns: [] },
+      'test',
+      new URL('http://localhost/api/storage'),
+    );
+    expect(data).toMatchObject({
+      pageSize: 1024,
+      tables: [
+        { name: 'entries', indexBytes: 0 },
+        { name: 'empty', payload: 0, total: 2048, tableBytes: 1024, indexBytes: 1024 },
+      ],
+    });
+    if (!('free' in data)) throw new Error('Expected storage');
+    expect(data.free).toBeGreaterThan(0);
+    expect(Number(data.tables[0]!.payload)).toBeGreaterThanOrEqual(64000);
+    expect(Number(data.tables[0]!.total) + 2048 + data.free + 1024).toBe(data.total);
+  } finally {
+    db.close();
+  }
+});

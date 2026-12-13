@@ -1,5 +1,5 @@
 import type { TableSummary, Meta } from '../lib/api';
-import { formatCount, plural } from '../lib/format';
+import { formatBytes, formatCount, plural } from '../lib/format';
 import { buildHash, tableRoute } from '../lib/route';
 import type { AsyncState } from '../lib/useAsync';
 import { ErrorNotice, Notice } from './Notice';
@@ -40,6 +40,12 @@ export function Overview({ meta, tables }: { meta: Meta; tables: AsyncState<Tabl
                   <th>Table</th>
                   <th>Type</th>
                   <th className="is-numeric">Rows</th>
+                  <th className="is-numeric" title="Record payload">
+                    Data
+                  </th>
+                  <th className="is-numeric" title="Table and index pages">
+                    Total size
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -52,6 +58,20 @@ export function Overview({ meta, tables }: { meta: Meta; tables: AsyncState<Tabl
                     </td>
                     <td className="is-muted">{table.type}</td>
                     <td className="is-numeric">{table.count === null ? '–' : formatCount(table.count)}</td>
+                    <td className="is-numeric">{table.size ? formatBytes(table.size.payload) : '–'}</td>
+                    <td className="is-numeric">
+                      {table.size ? (
+                        <a
+                          className="table-link"
+                          href={buildHash({ name: 'storage' })}
+                          title={`${formatCount(table.size.total)} bytes · Open Storage`}
+                        >
+                          {formatBytes(table.size.total)}
+                        </a>
+                      ) : (
+                        '–'
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

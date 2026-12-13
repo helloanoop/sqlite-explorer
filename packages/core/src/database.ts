@@ -1,3 +1,4 @@
+import { measureStorage } from './storage.js';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 
 export interface ExplorerOptions {
@@ -111,6 +112,7 @@ export function query(db: DatabaseSync, options: ExplorerOptions, database: stri
   const { pathname, searchParams: params } = url;
   if (pathname === '/api/meta') return { database, readOnly: true, limits };
   const tables = catalog(db, options);
+  if (pathname === '/api/storage') return measureStorage(db, tables);
   if (pathname === '/api/diagram') return diagram(db, options, tables);
   if (pathname === '/api/tables') {
     return {

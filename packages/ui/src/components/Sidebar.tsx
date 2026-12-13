@@ -39,6 +39,14 @@ export function Sidebar({ meta, tables, route }: SidebarProps) {
         <Icon name="diagram" /> Schema diagram
       </a>
 
+      <a
+        className={`sidebar-item diagram-link${route.name === 'storage' ? ' is-active' : ''}`}
+        href={buildHash({ name: 'storage' })}
+        aria-current={route.name === 'storage' ? 'page' : undefined}
+      >
+        <Icon name="storage" /> Storage
+      </a>
+
       <div className="sidebar-tables">
         <h2 id="tables-heading">Tables</h2>
         <button

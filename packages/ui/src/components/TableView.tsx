@@ -1,5 +1,5 @@
 import type { TableSummary, Meta } from '../lib/api';
-import { plural } from '../lib/format';
+import { formatBytes, formatCount, plural } from '../lib/format';
 import { buildHash, type TableRoute, type Navigate } from '../lib/route';
 import { RowsPanel } from './RowsPanel';
 import { SchemaPanel } from './SchemaPanel';
@@ -24,6 +24,15 @@ export function TableView({ route, navigate, meta, tables }: TableViewProps) {
           <h1 className="page-title">{route.table}</h1>
           {summary && summary.type !== 'table' && <span className="badge">{summary.type}</span>}
           {summary && summary.count !== null && <span className="page-count">{plural(summary.count, 'row')}</span>}
+          {summary?.size && (
+            <a
+              className="page-count table-size"
+              href={buildHash({ name: 'storage' })}
+              title={`${formatCount(summary.size.total)} bytes allocated, including ${formatBytes(summary.size.indexBytes)} of indexes. Open Storage`}
+            >
+              {formatBytes(summary.size.payload)} data · {formatBytes(summary.size.total)} total
+            </a>
+          )}
         </div>
         {!missing && (
           <nav className="tabs" aria-label="Table sections">

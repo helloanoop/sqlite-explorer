@@ -125,3 +125,25 @@ test('accepts one --path and gives it precedence over SQLITE_FILE', () => {
     expect(() => parseCommand(args, { SQLITE_FILE: 'fallback.db' })).toThrow();
   }
 });
+
+test('storage counts allocated pages and row data without exposing excluded names or views', async () => {
+  const original = readFileSync(file);
+  const url = await launch('--exclude', 'a/b');
+  const response = await fetch(url + '/api/storage');
+  expect(response.status).toBe(200);
+  const report = (await response.json()) as {
+    total: number;
+    free: number;
+    pageSize: number;
+    tables: { name: string; payload: number; tableBytes: number; indexBytes: number; total: number }[];
+  };
+  expect(report.total).toBe(original.length);
+  expect(report.tables.map((t) => t.name)).toEqual(['orders']);
+  const orders = report.tables[0]!;
+  expect(orders.tableBytes).toBe(report.pageSize);
+  expect(orders.indexBytes).toBe(report.pageSize);
+  expect(orders.total).toBe(orders.tableBytes + orders.indexBytes);
+  expect(orders.payload).toBeGreaterThan(0);
+  expect(orders.payload).toBeLessThan(orders.tableBytes);
+  expect(readFileSync(file)).toEqual(original);
+});

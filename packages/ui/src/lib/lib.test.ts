@@ -33,3 +33,13 @@ test('zoom stays under the pointer as the diagram grows beyond the viewport', ()
   expect(anchoredScroll(250, 800, 600, 2, 1, 450)).toBe(0);
   expect(anchoredScroll(200, 800, 1200, 1, 1.5, 300)).toBe(450);
 });
+
+import { formatBytes } from './format';
+
+test('storage formats binary units and keeps its own route', () => {
+  expect(formatBytes(0)).toBe('0 B');
+  expect(formatBytes(1024)).toBe('1 KiB');
+  expect(formatBytes(1.5 * 1024 * 1024)).toBe('1.5 MiB');
+  expect(parseHash(buildHash({ name: 'storage' }))).toEqual({ name: 'storage' });
+  expect(parseHash('#/t/storage')).toEqual(tableRoute('storage'));
+});

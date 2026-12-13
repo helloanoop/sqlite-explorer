@@ -1,5 +1,6 @@
+import { Storage } from './components/Storage';
 import { Diagram } from './components/Diagram';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { TableView } from './components/TableView';
 import { ErrorNotice, Notice } from './components/Notice';
 import { Overview } from './components/Overview';
@@ -11,7 +12,21 @@ import { useAsync } from './lib/useAsync';
 export function App() {
   const [route, navigate] = useRoute();
   const meta = useAsync((signal) => api.meta(signal), 'meta');
-  const tables = useAsync(async (signal) => (await api.tables(signal)).tables, 'tables');
+  const catalog = useAsync(async (signal) => (await api.tables(signal)).tables, 'tables');
+
+  const storage = useAsync((signal) => api.storage(signal), 'storage');
+  const data = useMemo(() => {
+    const sizes = new Map(storage.data?.tables.map((size) => [size.name, size]));
+    return catalog.data?.map((table) => ({ ...table, size: sizes.get(table.name) }));
+  }, [catalog.data, storage.data]);
+  const tables = {
+    ...catalog,
+    data,
+    reload: () => {
+      catalog.reload();
+      storage.reload();
+    },
+  };
 
   const pageName = route.name === 'table' ? route.table : meta.data?.database;
   useEffect(() => {
@@ -37,7 +52,9 @@ export function App() {
     <div className="app">
       <Sidebar meta={meta.data} tables={tables} route={route} />
       <main className="main">
-        {route.name === 'diagram' ? (
+        {route.name === 'storage' ? (
+          <Storage database={meta.data.database} storage={storage} onRefresh={tables.reload} />
+        ) : route.name === 'diagram' ? (
           <Diagram database={meta.data.database} onRefresh={tables.reload} />
         ) : route.name === 'home' ? (
           <Overview meta={meta.data} tables={tables} />
