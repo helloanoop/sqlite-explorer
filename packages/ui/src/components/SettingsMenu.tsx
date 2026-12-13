@@ -84,6 +84,7 @@ export function SettingsMenu() {
 
     switch (event.key) {
       case 'Escape':
+        event.stopPropagation();
         event.preventDefault();
         closeMenu(true);
         break;

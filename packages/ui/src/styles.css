@@ -1211,3 +1211,22 @@ th[aria-sort] .column-button {
     max-height: 28vh;
   }
 }
+
+/* Foreign keys in the grid, JSON view and row drawer. */
+.row-reference {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+
+.row-reference + .row-reference {
+  margin-left: 1ch;
+}
+
+.row-reference:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration-style: solid;
+  text-decoration-thickness: 2px;
+}

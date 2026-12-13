@@ -266,6 +266,7 @@ export function RowsPanel({ route, navigate, meta }: RowsPanelProps) {
             <RowTable
               rows={rows}
               columns={page.data.columns}
+              foreignKeys={page.data.foreignKeys}
               sort={sort.ok ? sort.value : {}}
               openIndex={openIndex}
               onSort={sortBy}
@@ -282,14 +283,16 @@ export function RowsPanel({ route, navigate, meta }: RowsPanelProps) {
                       Open
                     </button>
                   </header>
-                  <JsonTree value={row} expandDepth={0} />
+                  <JsonTree value={row} expandDepth={0} foreignKeys={page.data?.foreignKeys} />
                 </article>
               ))}
             </div>
           )}
         </div>
 
-        {selected && <RowDrawer key={route.row} row={selected} onClose={closeDrawer} />}
+        {selected && page.data && (
+          <RowDrawer key={route.row} row={selected} foreignKeys={page.data.foreignKeys} onClose={closeDrawer} />
+        )}
       </div>
     </div>
   );
@@ -307,8 +310,8 @@ function EmptyResult({ route, navigate }: { route: TableRoute; navigate: Navigat
   }
   if (route.filter.trim()) {
     return (
-      <Notice title="No rows match this filter">
-        <button type="button" className="button" onClick={() => navigate({ ...route, filter: '', page: 1 })}>
+      <Notice title={route.row ? 'No matching row found' : 'No rows match this filter'}>
+        <button type="button" className="button" onClick={() => navigate({ ...route, filter: '', page: 1, row: null })}>
           Clear the filter
         </button>
       </Notice>

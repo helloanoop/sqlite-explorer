@@ -41,7 +41,14 @@ export interface SchemaGraph {
   links: { from: string; column: string; to: string; target: string; constraint: number }[];
 }
 
+export interface ForeignKey {
+  id: number;
+  table: string;
+  pairs: { source: string; target: string }[];
+}
+
 export interface RowsPage {
+  foreignKeys: ForeignKey[];
   rows: JsonObject[];
   columns: Column[];
   total: number;

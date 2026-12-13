@@ -1,3 +1,4 @@
+import { rowReferences } from '../lib/references';
 import type { RowsPage } from '../lib/api';
 import type { JsonObject } from '../lib/json';
 import type { SortSpec } from '../lib/queryText';
@@ -8,12 +9,13 @@ interface RowTableProps {
   rows: JsonObject[];
   sort: SortSpec;
   columns: RowsPage['columns'];
+  foreignKeys: RowsPage['foreignKeys'];
   openIndex: number;
   onSort: (field: string) => void;
   onOpen: (index: number) => void;
 }
 
-export function RowTable({ rows, sort, columns, openIndex, onSort, onOpen }: RowTableProps) {
+export function RowTable({ rows, sort, columns, foreignKeys, openIndex, onSort, onOpen }: RowTableProps) {
   return (
     <table className="data-table rows-table">
       <thead>
@@ -39,6 +41,7 @@ export function RowTable({ rows, sort, columns, openIndex, onSort, onOpen }: Row
       </thead>
       <tbody>
         {rows.map((row, index) => {
+          const links = rowReferences(row, foreignKeys);
           return (
             <tr
               key={index}
@@ -51,7 +54,7 @@ export function RowTable({ rows, sort, columns, openIndex, onSort, onOpen }: Row
             >
               {columns.map(({ name: column }) => (
                 <td key={column}>
-                  <CellValue value={row[column]} />
+                  <CellValue value={row[column]} references={links.get(column)} />
                 </td>
               ))}
             </tr>

@@ -31,6 +31,7 @@ Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view
 
 - Enter `{ status: "paid", deleted_at: null }` in **Filter**. Each column must match. Use null for SQL NULL and quote large integers to preserve precision.
 - Click column headers to cycle through ascending, descending and unsorted results. For multiple columns enter `{ placedAt: -1, id: 1 }` in **Sort**.
+- Click an underlined foreign key value to open the referenced row. The target filter includes every key component in the URL. Hidden tables, masked key columns and null keys have no links.
 - Open a row to copy its JSON or link. Escape closes the drawer. Links include the query and row position, so results can shift when data changes.
 - Integers beyond JavaScript’s safe range appear as decimal strings. BLOBs use a `$blob` object containing base64.
 

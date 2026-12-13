@@ -81,29 +81,67 @@ function columnsOf(db: DatabaseSync, options: ExplorerOptions, table: string) {
 // SQLite folds only ASCII letters when resolving identifiers.
 const fold = (name: string) => name.replace(/[A-Z]/g, (c) => c.toLowerCase());
 
-function diagram(db: DatabaseSync, options: ExplorerOptions, tables: ReturnType<typeof catalog>) {
-  const nodes = tables.map((table) => ({ ...table, columns: columnsOf(db, options, table.name) }));
-  const visible = new Map(nodes.map((node) => [fold(node.name), node]));
-  const foreignKeys = db.prepare(`
+type Columns = ReturnType<typeof columnsOf>;
+type Relation = { id: number; table: string; pairs: { source: string; target: string }[] };
+
+// Load only referenced tables for the row browser. The diagram reuses this
+// resolver for all tables, including its masked (metadata-only) columns.
+function relationships(db: DatabaseSync, options: ExplorerOptions, tables: ReturnType<typeof catalog>) {
+  const visible = new Map(tables.map((table) => [fold(table.name), table.name]));
+  const cache = new Map<string, Columns>();
+  function columns(name: string) {
+    if (!cache.has(name)) cache.set(name, columnsOf(db, options, name));
+    return cache.get(name)!;
+  }
+  const statement = db.prepare(`
     SELECT id, seq, "table" AS parent, "from" AS childColumn, "to" AS parentColumn
     FROM pragma_foreign_key_list(?, 'main') ORDER BY id, seq
   `);
+  function keys(name: string, includeMasked = false) {
+    const groups = new Map<number, ReturnType<typeof statement.all>>();
+    for (const part of statement.all(name)) {
+      const id = Number(part.id);
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id)!.push(part);
+    }
+    const result: Relation[] = [];
+    for (const [id, parts] of groups) {
+      const parent = visible.get(fold(String(parts[0]!.parent)));
+      if (parent === undefined) continue;
+      const targetColumns = columns(parent);
+      // Omitted targets follow the primary key order, not declaration order.
+      if (parts[0]!.parentColumn === null && targetColumns.filter((c) => c.pk).length !== parts.length) continue;
+      const pairs = parts.flatMap((part) => {
+        const source = columns(name).find((c) => fold(c.name) === fold(String(part.childColumn)));
+        const target = targetColumns.find((c) =>
+          part.parentColumn === null ? c.pk === Number(part.seq) + 1 : fold(c.name) === fold(String(part.parentColumn)),
+        );
+        if (!source || !target || (!includeMasked && (source.redacted || target.redacted))) return [];
+        return [{ source: source.name, target: target.name }];
+      });
+      // A partial composite key could open an unrelated row.
+      if (pairs.length === parts.length) result.push({ id, table: parent, pairs });
+    }
+    return result;
+  }
+  return { columns, keys };
+}
+
+function diagram(db: DatabaseSync, options: ExplorerOptions, tables: ReturnType<typeof catalog>) {
+  const schema = relationships(db, options, tables);
+  const nodes = tables.map((table) => ({ ...table, columns: schema.columns(table.name) }));
   const links = nodes.flatMap((node) =>
-    foreignKeys.all(node.name).flatMap((key) => {
-      const parent = visible.get(fold(String(key.parent)));
-      if (!parent) return [];
-      const source = node.columns.find((column) => fold(column.name) === fold(String(key.childColumn)));
-      // REFERENCES parent without a column list follows the parent's primary key order.
-      const target = parent.columns.find((column) =>
-        key.parentColumn === null
-          ? column.pk === Number(key.seq) + 1
-          : fold(column.name) === fold(String(key.parentColumn)),
-      );
-      if (!source || !target) return [];
-      return [
-        { from: node.name, column: source.name, to: parent.name, target: target.name, constraint: Number(key.id) },
-      ];
-    }),
+    schema
+      .keys(node.name, true)
+      .flatMap((key) =>
+        key.pairs.map((pair) => ({
+          from: node.name,
+          column: pair.source,
+          to: key.table,
+          target: pair.target,
+          constraint: key.id,
+        })),
+      ),
   );
   return { nodes, links };
 }
@@ -129,7 +167,8 @@ export function query(db: DatabaseSync, options: ExplorerOptions, database: stri
   const table = tables.find((item) => item.name === params.get('table'));
   if (!table) throw new QueryError('Table not found.', 404);
   const source = 'main.' + identifier(table.name);
-  const columns = columnsOf(db, options, table.name);
+  const schema = relationships(db, options, tables);
+  const columns = schema.columns(table.name);
   if (pathname === '/api/info') {
     const indexes = db
       .prepare(
@@ -165,7 +204,17 @@ export function query(db: DatabaseSync, options: ExplorerOptions, database: stri
     const column = field(name);
     if (value === null) return column + ' IS NULL';
     if (typeof value === 'boolean') args.push(Number(value));
-    else if (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))) args.push(value);
+    else if (typeof value === 'number' && Number.isSafeInteger(value)) args.push(BigInt(value));
+    else if (
+      typeof value === 'object' &&
+      '$blob' in value &&
+      typeof value.$blob === 'string' &&
+      Object.keys(value).length === 1
+    ) {
+      const bytes = Buffer.from(value.$blob, 'base64');
+      if (bytes.toString('base64') !== value.$blob) throw new QueryError('Invalid base64 BLOB.');
+      args.push(bytes);
+    } else if (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))) args.push(value);
     else throw new QueryError('Use a string, number, boolean or null for each filter.');
     return column + ' = ?';
   });
@@ -182,5 +231,5 @@ export function query(db: DatabaseSync, options: ExplorerOptions, database: stri
     .all(...args, limit, skip)
     .map((row) => Object.fromEntries(columns.map((c) => [c.name, c.redacted ? '[REDACTED]' : cell(row[c.name]!)])));
   const total = db.prepare(`SELECT count(*) AS n FROM ${source}${where}`).get(...args)!.n;
-  return { rows, skip, limit, total, columns };
+  return { rows, skip, limit, total, columns, foreignKeys: schema.keys(table.name) };
 }

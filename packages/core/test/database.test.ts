@@ -76,3 +76,55 @@ test('storage accounts for overflow, automatic indexes, empty tables, and reusab
     db.close();
   }
 });
+
+test('row navigation resolves entire constraints and skips hidden or masked relationships', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      CREATE TABLE parent (a TEXT, b INTEGER, PRIMARY KEY(b,a)) WITHOUT ROWID;
+      CREATE TABLE hidden (id INTEGER PRIMARY KEY);
+      CREATE TABLE child (id INTEGER PRIMARY KEY, x INTEGER, y TEXT, private INTEGER REFERENCES hidden,
+        previous INTEGER REFERENCES CHILD(ID), FOREIGN KEY(x,y) REFERENCES Parent);
+    `);
+    const rows = (redactColumns: string[]) =>
+      query(
+        db,
+        { includeTables: [], excludeTables: ['hidden'], redactColumns },
+        'test',
+        new URL('http://localhost/api/rows?table=child'),
+      );
+    const self = { table: 'child', pairs: [{ source: 'previous', target: 'id' }] };
+    expect(rows([])).toMatchObject({
+      foreignKeys: expect.arrayContaining([
+        expect.objectContaining(self),
+        expect.objectContaining({
+          table: 'parent',
+          pairs: [
+            { source: 'x', target: 'b' },
+            { source: 'y', target: 'a' },
+          ],
+        }),
+      ]),
+    });
+    for (const key of ['x', 'y', 'a', 'b']) expect(rows([key])).toMatchObject({ foreignKeys: [self] });
+    expect(rows(['previous', 'x'])).toMatchObject({ foreignKeys: [] });
+  } finally {
+    db.close();
+  }
+});
+
+test('target filters preserve blob keys, 64-bit integers and integer references to text', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`CREATE TABLE parent (a BLOB, b INTEGER, c TEXT, PRIMARY KEY(a,b,c));
+      INSERT INTO parent VALUES (X'00FF',9223372036854775807,'3');`);
+    const url = new URL('http://localhost/api/rows?table=parent');
+    const read = () => query(db, { includeTables: [], excludeTables: [], redactColumns: [] }, 'test', url);
+    url.searchParams.set('filter', JSON.stringify({ a: { $blob: 'AP8=' }, b: '9223372036854775807', c: 3 }));
+    expect(read()).toMatchObject({ total: 1 });
+    url.searchParams.set('filter', JSON.stringify({ a: { $blob: 'bad-base64!' } }));
+    expect(read).toThrow(/base64/);
+  } finally {
+    db.close();
+  }
+});

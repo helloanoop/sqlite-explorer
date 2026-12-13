@@ -17,6 +17,7 @@ Open [127.0.0.1:8019](http://127.0.0.1:8019). Press Ctrl+C to stop. The example 
 
 - Open **Schema diagram** and hover over `orders.customerId` to trace its link to `customers.id`. Click a table heading to see its schema.
 - Open **orders**, filter by `{ status: "shipped" }` and sort by `{ id: -1 }`. There are 172 matches. Select a row to see every column.
+- Open an order and click the underlined `customerId` value to open that customer. Use Back to return and try `productId`.
 - Switch to **Schema** to see the index on `status` and `placedAt`.
 - Open **products** to inspect 64-bit barcodes without losing digits.
 - Open **customers** to see masked password hashes. The example excludes **sessions** and hides views while those restrictions are active.

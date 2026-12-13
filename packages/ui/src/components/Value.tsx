@@ -1,12 +1,15 @@
+import type { ForeignKey } from '../lib/api';
+import { rowReferences, type RowReference } from '../lib/references';
+import { ReferenceLinks } from './ReferenceLinks';
 import { useState } from 'react';
-import { describe, type Json, preview } from '../lib/json';
+import { describe, type Json, preview, isObject } from '../lib/json';
 import { Icon } from './Icon';
 
 const LONG_TEXT = 600;
 const MANY_ENTRIES = 100;
 
 /** A scalar as it reads in a row: colored by type, tagged where the text alone is ambiguous. */
-export function Value({ value }: { value: Json }) {
+export function Value({ value, references }: { value: Json; references?: RowReference[] }) {
   const described = describe(value);
   const [expanded, setExpanded] = useState(false);
   const isLong = described.text.length > LONG_TEXT;
@@ -14,9 +17,7 @@ export function Value({ value }: { value: Json }) {
 
   return (
     <>
-      <span className={`value value-${described.kind}`} title={described.type}>
-        {text}
-      </span>
+      <ReferenceLinks text={text} links={references} kind={described.kind} title={described.type} />
       {described.tag && <span className="value-tag">{described.tag}</span>}
       {isLong && (
         <button type="button" className="link-button" onClick={() => setExpanded(!expanded)}>
@@ -28,19 +29,16 @@ export function Value({ value }: { value: Json }) {
 }
 
 /** A value squeezed onto one line for a table cell. */
-export function CellValue({ value }: { value: Json | undefined }) {
+export function CellValue({ value, references }: { value: Json | undefined; references?: RowReference[] }) {
   if (value === undefined) return null;
   const described = describe(value);
   const text = preview(value);
   const hint = text.length > 300 ? `${text.slice(0, 300)}…` : text;
-  return (
-    <span className={`value value-${described.kind}`} title={`${hint}\n${described.type}`}>
-      {text}
-    </span>
-  );
+  return <ReferenceLinks text={text} links={references} kind={described.kind} title={`${hint}\n${described.type}`} />;
 }
 
 interface NodeProps {
+  references?: RowReference[];
   /** Field name, array index, or null for the root. */
   label: string | null;
   inArray: boolean;
@@ -49,7 +47,7 @@ interface NodeProps {
   expandDepth: number;
 }
 
-function TreeNode({ label, inArray, value, depth, expandDepth }: NodeProps) {
+function TreeNode({ references, label, inArray, value, depth, expandDepth }: NodeProps) {
   const described = describe(value);
   const isContainer = described.kind === 'array' || described.kind === 'object';
   const [open, setOpen] = useState(depth < expandDepth);
@@ -68,7 +66,7 @@ function TreeNode({ label, inArray, value, depth, expandDepth }: NodeProps) {
         <span className="tree-toggle-spacer" />
         {labelNode}
         <span className="tree-value">
-          <Value value={value} />
+          <Value value={value} references={references} />
         </span>
       </div>
     );
@@ -124,7 +122,15 @@ function TreeNode({ label, inArray, value, depth, expandDepth }: NodeProps) {
  * A row as a collapsible tree. The fields of the root are always shown;
  * nested objects and arrays start expanded down to `expandDepth`.
  */
-export function JsonTree({ value, expandDepth = 1 }: { value: Json; expandDepth?: number }) {
+export function JsonTree({
+  value,
+  expandDepth = 1,
+  foreignKeys,
+}: {
+  value: Json;
+  expandDepth?: number;
+  foreignKeys?: ForeignKey[];
+}) {
   const described = describe(value);
   if (described.kind !== 'object' && described.kind !== 'array') {
     return (
@@ -137,10 +143,19 @@ export function JsonTree({ value, expandDepth = 1 }: { value: Json; expandDepth?
   const entries: Array<[string, Json]> = isArray
     ? value.map((item, index) => [String(index), item])
     : Object.entries(value as Record<string, Json>);
+  const links = foreignKeys && isObject(value) ? rowReferences(value, foreignKeys) : undefined;
   return (
     <div className="tree">
       {entries.map(([key, item]) => (
-        <TreeNode key={key} label={key} inArray={isArray} value={item} depth={1} expandDepth={expandDepth + 1} />
+        <TreeNode
+          key={key}
+          references={links?.get(key)}
+          label={key}
+          inArray={isArray}
+          value={item}
+          depth={1}
+          expandDepth={expandDepth + 1}
+        />
       ))}
     </div>
   );

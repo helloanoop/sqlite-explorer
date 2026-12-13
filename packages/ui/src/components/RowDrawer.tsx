@@ -1,10 +1,19 @@
+import type { ForeignKey } from '../lib/api';
 import { useEffect } from 'react';
 import { type JsonObject, toClipboardJson } from '../lib/json';
 import { CopyButton } from './CopyButton';
 import { Icon } from './Icon';
 import { JsonTree } from './Value';
 
-export function RowDrawer({ row, onClose }: { row: JsonObject; onClose: () => void }) {
+export function RowDrawer({
+  row,
+  foreignKeys,
+  onClose,
+}: {
+  row: JsonObject;
+  foreignKeys: ForeignKey[];
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -29,7 +38,7 @@ export function RowDrawer({ row, onClose }: { row: JsonObject; onClose: () => vo
         <CopyButton label="Copy link" icon="link" text={() => window.location.href} />
       </div>
       <div className="drawer-body">
-        <JsonTree value={row} />
+        <JsonTree value={row} foreignKeys={foreignKeys} />
       </div>
     </aside>
   );

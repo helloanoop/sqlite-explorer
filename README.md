@@ -29,6 +29,8 @@ Press Ctrl+C to stop. Quote paths that contain spaces.
 
 Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view and column names. Try `customerId` or `orders.customerId`. Select a table to browse its rows or a column to highlight it in **Schema**.
 
+Follow a foreign key by selecting its underlined value in the grid, JSON view or row drawer. The referenced row opens in its own table. Use your browser’s Back button to return to the original selection.
+
 Open **Storage** to see which tables and indexes use the most space. Each table header shows the size of its row data and the total space allocated to the table and its indexes. Use **Show bytes** for exact numbers or refresh to measure again.
 
 ## Options
