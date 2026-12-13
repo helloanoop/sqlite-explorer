@@ -1,0 +1,30 @@
+{
+  "name": "@sqlite-explorer/cli",
+  "version": "0.1.0",
+  "description": "Browse an existing SQLite file in your browser, read-only.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "sqlite-explorer": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
+  "dependencies": {
+    "@sqlite-explorer/core": "^0.1.0",
+    "@sqlite-explorer/ui": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

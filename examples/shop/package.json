@@ -1,0 +1,14 @@
+{
+  "name": "sqlite-shop-example",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "seed": "node seed.mjs",
+    "prestart": "npm run seed",
+    "start": "sqlite-explorer --path shop.db --redact passwordHash --exclude sessions --port 8019"
+  },
+  "dependencies": {
+    "@sqlite-explorer/cli": "*"
+  }
+}

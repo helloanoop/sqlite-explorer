@@ -1,0 +1,113 @@
+.diagram-link {
+  padding: 8px 16px;
+}
+.diagram-heading,
+.diagram-tools,
+.diagram-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.diagram-heading {
+  justify-content: space-between;
+}
+.diagram-tools .icon-button {
+  font-size: 20px;
+}
+.diagram-viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(circle, var(--border) 0.9px, transparent 1px) center / 18px 18px;
+}
+.diagram-viewport:active {
+  cursor: grabbing;
+}
+.diagram-lines {
+  position: absolute;
+  inset: 0;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linejoin: round;
+}
+.diagram-lines marker {
+  stroke: none;
+}
+.diagram-card {
+  position: absolute;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 3px 10px var(--shadow-color);
+}
+.diagram-card:hover,
+.diagram-card:focus-within {
+  outline: 1px solid var(--accent);
+}
+.diagram-card > a:first-child,
+.diagram-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.diagram-card > a:first-child {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 13px;
+}
+.diagram-card strong,
+.diagram-field span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diagram-field {
+  font-size: 12px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+.diagram-field small {
+  color: var(--muted);
+  font-size: 11px;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diagram-field b,
+.diagram-footer b {
+  color: var(--accent);
+  font-size: 10px;
+}
+.diagram-field b {
+  min-width: 19px;
+}
+.diagram-card a:hover,
+.diagram-field.lit {
+  background: var(--selected);
+}
+.diagram-footer {
+  border-top: 1px solid var(--border);
+  padding: 10px var(--gutter);
+  font-size: 11px;
+  color: var(--muted);
+}
+.diagram-footer span {
+  margin-left: auto;
+}
+.diagram-tools select {
+  max-width: min(225px, 62vw);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px;
+  font: inherit;
+  font-size: 12px;
+}
