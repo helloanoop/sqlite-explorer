@@ -1,6 +1,6 @@
 {
   "name": "@sqlite-explorer/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prebuilt browser UI for SQLite Explorer.",
   "license": "MIT",
   "type": "module",

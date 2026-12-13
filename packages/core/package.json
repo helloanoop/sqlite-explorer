@@ -1,6 +1,6 @@
 {
   "name": "@sqlite-explorer/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read-only SQLite queries and HTTP handler for SQLite Explorer.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "sqlite-explorer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Browse SQLite tables and rows in your browser from the command line.",
   "license": "MIT",

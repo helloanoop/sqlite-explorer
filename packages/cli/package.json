@@ -1,6 +1,6 @@
 {
   "name": "@sqlite-explorer/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Browse an existing SQLite file in your browser, read-only.",
   "license": "MIT",
   "type": "module",
@@ -19,8 +19,8 @@
     "node": ">=22.16"
   },
   "dependencies": {
-    "@sqlite-explorer/core": "^0.1.0",
-    "@sqlite-explorer/ui": "^0.1.0"
+    "@sqlite-explorer/core": "^0.2.0",
+    "@sqlite-explorer/ui": "^0.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
