@@ -27,6 +27,8 @@ Repeat list options or separate names with commas. Table names are case-sensitiv
 
 ## Browse
 
+Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view and column names. Try `customerId` or `orders.customerId`. Select a table to browse its rows or a column to highlight it in **Schema**.
+
 - Enter `{ status: "paid", deleted_at: null }` in **Filter**. Each column must match. Use null for SQL NULL and quote large integers to preserve precision.
 - Click column headers to cycle through ascending, descending and unsorted results. For multiple columns enter `{ placedAt: -1, id: 1 }` in **Sort**.
 - Open a row to copy its JSON or link. Escape closes the drawer. Links include the query and row position, so results can shift when data changes.

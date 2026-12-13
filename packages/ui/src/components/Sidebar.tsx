@@ -1,3 +1,4 @@
+import { GlobalSearch } from './GlobalSearch';
 import feather from '../assets/feather.svg';
 import type { TableSummary, Meta } from '../lib/api';
 import { formatCompact, formatCount } from '../lib/format';
@@ -29,6 +30,7 @@ export function Sidebar({ meta, tables, route }: SidebarProps) {
         <span className="sidebar-database-name">{meta.database}</span>
       </a>
 
+      <GlobalSearch />
       <a
         className={`sidebar-item diagram-link${route.name === 'diagram' ? ' is-active' : ''}`}
         href={buildHash({ name: 'diagram' })}

@@ -1,9 +1,14 @@
+import { useLayoutEffect, useRef } from 'react';
 import { api } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import { ErrorNotice, Notice } from './Notice';
 
-export function SchemaPanel({ table }: { table: string }) {
+export function SchemaPanel({ table, selected }: { table: string; selected: string | null }) {
   const info = useAsync((signal) => api.info(table, signal), table);
+  const match = useRef<HTMLTableRowElement>(null);
+  useLayoutEffect(() => {
+    match.current?.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }, [selected, info.data]);
   if (info.error) return <ErrorNotice error={info.error} onRetry={info.reload} />;
   if (!info.data) return <Notice title="Loading schema…" />;
   const { columns, indexes } = info.data;
@@ -22,7 +27,11 @@ export function SchemaPanel({ table }: { table: string }) {
           </thead>
           <tbody>
             {columns.map((column) => (
-              <tr key={column.name}>
+              <tr
+                key={column.name}
+                ref={selected === column.name ? match : undefined}
+                className={selected === column.name ? 'schema-match' : undefined}
+              >
                 <td>
                   {column.name} {column.redacted && <span className="badge">redacted</span>}
                 </td>

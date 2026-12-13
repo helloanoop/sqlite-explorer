@@ -27,6 +27,8 @@ npx @sqlite-explorer/cli --path ./shop.db
 
 Press Ctrl+C to stop. Quote paths that contain spaces.
 
+Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to search table, view and column names. Try `customerId` or `orders.customerId`. Select a table to browse its rows or a column to highlight it in **Schema**.
+
 ## Options
 
 | Option | Default | Description |

@@ -7,6 +7,7 @@ export interface TableRoute {
   name: 'table';
   table: string;
   tab: TableTab;
+  column: string | null;
   /** Filter and sort exactly as typed, so a reload restores the query boxes. */
   filter: string;
   sort: string;
@@ -25,6 +26,7 @@ export const tableRoute = (table: string, overrides: Partial<TableRoute> = {}): 
   name: 'table',
   table,
   tab: 'rows',
+  column: null,
   filter: '',
   sort: '',
   page: 1,
@@ -59,6 +61,7 @@ export function parseHash(hash: string): Route {
   const params = new URLSearchParams(search);
   return tableRoute(table, {
     tab: params.get('tab') === 'schema' ? 'schema' : 'rows',
+    column: params.get('tab') === 'schema' ? params.get('column') : null,
     filter: params.get('filter') ?? '',
     sort: params.get('sort') ?? '',
     page: positiveInteger(params.get('page')) ?? 1,
@@ -73,6 +76,7 @@ export function buildHash(route: Route): string {
   if (route.name === 'home') return '#/';
   const params = new URLSearchParams();
   if (route.tab !== 'rows') params.set('tab', route.tab);
+  if (route.tab === 'schema' && route.column !== null) params.set('column', route.column);
   if (route.filter.trim()) params.set('filter', route.filter);
   if (route.sort.trim()) params.set('sort', route.sort);
   if (route.page > 1) params.set('page', String(route.page));

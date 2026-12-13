@@ -1,0 +1,100 @@
+.global-search {
+  background: none;
+  border: 0;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+.global-search kbd {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+}
+.search-dialog {
+  margin: 14dvh auto 0;
+  padding: 0;
+  width: min(560px, 94vw);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 44px var(--shadow-color);
+}
+.search-dialog::backdrop {
+  background: rgb(0 0 0 / 28%);
+}
+.search-input,
+.search-dialog li,
+.search-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.search-input {
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+}
+.search-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+}
+.search-dialog ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(52dvh, 410px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.search-dialog li {
+  cursor: pointer;
+  border-bottom: 1px dashed var(--border-soft);
+  overflow-wrap: anywhere;
+}
+.search-dialog li:hover {
+  background: var(--hover);
+}
+.search-dialog li[aria-selected='true'] {
+  background: var(--block);
+  color: var(--block-text);
+}
+.search-dialog small {
+  margin-left: auto;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+.search-parent,
+.search-dialog small {
+  opacity: 0.78;
+}
+.search-dialog footer,
+.search-empty {
+  color: var(--muted);
+  background: var(--surface);
+}
+.search-empty {
+  padding: 32px 16px;
+  text-align: center;
+}
+.search-dialog footer {
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.schema-match {
+  background: var(--selected);
+}
+.schema-match td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}

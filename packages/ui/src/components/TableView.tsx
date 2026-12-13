@@ -55,7 +55,7 @@ export function TableView({ route, navigate, meta, tables }: TableViewProps) {
           </Notice>
         </div>
       ) : route.tab === 'schema' ? (
-        <SchemaPanel table={route.table} />
+        <SchemaPanel table={route.table} selected={route.column} />
       ) : (
         <RowsPanel route={route} navigate={navigate} meta={meta} />
       )}
